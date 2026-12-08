@@ -1,2 +1,74 @@
-<h1>Frontend Service</h1>
-<p>Version 1 - deployed by CodePipeline</p>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terraform Magic | AWS ECR & EB</title>
+    <!-- Bootstrap 5 Responsive CSS -->
+    <link href="https://jsdelivr.net" rel="stylesheet">
+</head>
+<body class="bg-dark text-light d-flex align-items-center min-vh-100">
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8">
+                <h1>Frontend Service</h1>
+                   <p>Version 1 - deployed by CodePipeline</p>
+                <!-- Main Card -->
+                <div class="card bg-secondary bg-opacity-10 border-secondary shadow-lg">
+                    <div class="card-body p-4 p-md-5 text-center">
+                        
+                        <span class="badge rounded-pill bg-success mb-3 px-3 py-2">
+                            ● Load Balancer Healthy
+                        </span>
+
+                        <h1 class="display-5 fw-bold text-info mb-3">
+                            ✨ Terraform Magic ✨
+                        </h1>
+                        
+                        <p class="lead text-light text-opacity-75 mb-4">
+                            Containerized app pulled from Amazon ECR and deployed to Elastic Beanstalk via Infrastructure as Code.
+                        </p>
+
+                        <!-- Responsive Grid for Terraform Resources -->
+                        <div class="row g-3 text-start mb-4">
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 bg-dark rounded border border-secondary h-100">
+                                    <small class="text-uppercase text-info fw-bold">Container Registry</small>
+                                    <div class="font-monospace mt-1">aws_ecr_repository</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 bg-dark rounded border border-secondary h-100">
+                                    <small class="text-uppercase text-info fw-bold">Lifecycle Policy</small>
+                                    <div class="font-monospace mt-1">aws_ecr_lifecycle_policy</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 bg-dark rounded border border-secondary h-100">
+                                    <small class="text-uppercase text-warning fw-bold">Compute Platform</small>
+                                    <div class="font-monospace mt-1">aws_elastic_beanstalk_environment</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 bg-dark rounded border border-secondary h-100">
+                                    <small class="text-uppercase text-warning fw-bold">Traffic Routing</small>
+                                    <div class="font-monospace mt-1">aws_lb (Application ALB)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-muted small">
+                            Provisioned automatically with zero manual AWS console clicks.
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

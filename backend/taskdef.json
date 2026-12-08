@@ -8,14 +8,14 @@
   "taskRoleArn": "arn:aws:iam::628837661905:role/dce04-ecs-task-role",
   "containerDefinitions": [
     {
-      "name": "frontend",
+      "name": "backend",
       "image": "<IMAGE1_NAME>",
       "essential": true,
       "portMappings": [{ "containerPort": 80, "protocol": "tcp" }],
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
-          "awslogs-group": "/ecs/dce04-frontend",
+          "awslogs-group": "/ecs/dce04-backend",
           "awslogs-region": "ap-southeast-2",
           "awslogs-stream-prefix": "ecs"
         }
