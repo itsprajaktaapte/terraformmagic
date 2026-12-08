@@ -1,74 +1,55 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terraform Magic | AWS ECR & EB</title>
-    <!-- Bootstrap 5 Responsive CSS -->
-    <link href="https://jsdelivr.net" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCE04 Frontend Service</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 860px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #1f2933; }
+  h1 { margin-bottom: 4px; }
+  h2 { margin-top: 32px; border-bottom: 2px solid #e4e7eb; padding-bottom: 4px; }
+  .tag { display: inline-block; background: #e6f6ec; color: #11623a; padding: 2px 10px; border-radius: 12px; font-size: 14px; }
+  code { background: #f1f3f5; padding: 1px 6px; border-radius: 4px; }
+</style>
 </head>
-<body class="bg-dark text-light d-flex align-items-center min-vh-100">
+<body>
 
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-12 col-md-10 col-lg-8">
-                <h1>Frontend Service</h1>
-                   <p>Version 1 - deployed by CodePipeline</p>
-                <!-- Main Card -->
-                <div class="card bg-secondary bg-opacity-10 border-secondary shadow-lg">
-                    <div class="card-body p-4 p-md-5 text-center">
-                        
-                        <span class="badge rounded-pill bg-success mb-3 px-3 py-2">
-                            ● Load Balancer Healthy
-                        </span>
+<h1>Frontend Service</h1>
+<p><span class="tag">Version 2 - deployed by CodePipeline (blue/green)</span></p>
+<p>This page is the frontend of my multi-cloud assessment project. Everything below was built with Terraform on AWS, and this page itself was built and released by the pipeline it describes.</p>
 
-                        <h1 class="display-5 fw-bold text-info mb-3">
-                            ✨ Terraform Magic ✨
-                        </h1>
-                        
-                        <p class="lead text-light text-opacity-75 mb-4">
-                            Containerized app pulled from Amazon ECR and deployed to Elastic Beanstalk via Infrastructure as Code.
-                        </p>
+<h2>1. AWS account and safety</h2>
+<p>I opened an AWS free plan account and created a separate IAM user for the command line. I used access keys only on my laptop, kept them out of my project folder, and set a budget alert so costs stay low.</p>
 
-                        <!-- Responsive Grid for Terraform Resources -->
-                        <div class="row g-3 text-start mb-4">
-                            <div class="col-12 col-sm-6">
-                                <div class="p-3 bg-dark rounded border border-secondary h-100">
-                                    <small class="text-uppercase text-info fw-bold">Container Registry</small>
-                                    <div class="font-monospace mt-1">aws_ecr_repository</div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <div class="p-3 bg-dark rounded border border-secondary h-100">
-                                    <small class="text-uppercase text-info fw-bold">Lifecycle Policy</small>
-                                    <div class="font-monospace mt-1">aws_ecr_lifecycle_policy</div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <div class="p-3 bg-dark rounded border border-secondary h-100">
-                                    <small class="text-uppercase text-warning fw-bold">Compute Platform</small>
-                                    <div class="font-monospace mt-1">aws_elastic_beanstalk_environment</div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <div class="p-3 bg-dark rounded border border-secondary h-100">
-                                    <small class="text-uppercase text-warning fw-bold">Traffic Routing</small>
-                                    <div class="font-monospace mt-1">aws_lb (Application ALB)</div>
-                                </div>
-                            </div>
-                        </div>
+<h2>2. Terraform and remote state</h2>
+<p>Terraform keeps a state file, which is its record of what it has built. I first created an S3 bucket and a DynamoDB lock table in a separate bootstrap project. Then I moved the state of the main project into the S3 bucket. The bucket has versioning and encryption turned on, and the lock table stops two runs from changing the state at the same time.</p>
 
-                        <div class="text-muted small">
-                            Provisioned automatically with zero manual AWS console clicks.
-                        </div>
+<h2>3. Network</h2>
+<p>I built a dedicated VPC with public subnets in two availability zones, an internet gateway and a route table. Two zones mean the service keeps running if one data centre has a problem.</p>
 
-                    </div>
-                </div>
+<h2>4. Security groups</h2>
+<p>The load balancer security group allows web traffic on ports 80 and 443 from the internet. The container security group only accepts traffic that comes from the load balancer group. This is nested security.</p>
 
-            </div>
-        </div>
-    </div>
+<h2>5. Load balancers</h2>
+<p>There are two public application load balancers, one for the frontend and one for the backend. Each service has two target groups, blue and green, because blue/green deployment needs both.</p>
+
+<h2>6. Containers</h2>
+<p>I created two ECR repositories for the images, one ECS Fargate cluster, two task definitions and two ECS services. Container logs go to CloudWatch Logs.</p>
+
+<h2>7. Autoscaling and alarms</h2>
+<p>Each service has a scale-out policy and a scale-in policy. Four CloudWatch alarms watch CPU use, a high-CPU and a low-CPU alarm for each service. The service adds a container when CPU is busy, and removes one when it is quiet.</p>
+
+<h2>8. Data, assets and notifications</h2>
+<p>I created two S3 buckets, one for pipeline artifacts and one for application assets, plus a DynamoDB table for application data. One SNS topic sends email alerts for scaling events and failed pipeline runs.</p>
+
+<h2>9. IAM roles</h2>
+<p>Separate IAM roles exist for ECS tasks, CodeBuild, CodeDeploy and CodePipeline. Each one only gets the permissions it needs, which is the least-privilege idea.</p>
+
+<h2>10. GitHub and the pipeline</h2>
+<p>The two services live in one GitHub repository, each in its own folder with a Dockerfile, a buildspec, a task definition file and an appspec file. A GitHub connection lets AWS read the repository after a one-time approval. The pipeline has three stages: Source, then both builds in parallel, then both deployments in parallel.</p>
+
+<h2>11. CI/CD and blue/green</h2>
+<p>CodeBuild builds each Docker image and pushes it to ECR. CodeDeploy then starts new containers (green), moves the load balancer over to them, and stops the old containers (blue) after a short wait. Users do not see downtime, and a failed deployment can roll back.</p>
 
 </body>
 </html>
