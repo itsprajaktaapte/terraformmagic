@@ -1,0 +1,19 @@
+version: 0.2
+phases:
+  pre_build:
+    commands:
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin ${REPO_URI%%/*}
+      - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
+  build:
+    commands:
+      - cd backend
+      - docker build -t $REPO_URI:$IMAGE_TAG .
+  post_build:
+    commands:
+      - docker push $REPO_URI:$IMAGE_TAG
+      - sed -i "s|<IMAGE1_NAME>|$REPO_URI:$IMAGE_TAG|" taskdef.json
+artifacts:
+  files:
+    - taskdef.json
+    - appspec.yaml
+  base-directory: backend
